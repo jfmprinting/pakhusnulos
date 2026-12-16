@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { cleanDash } from '../lib/utils';
+import { getRoadmapAction } from '../lib/roadmap300k';
 import {
   CheckCircle2,
   Circle,
@@ -63,16 +64,95 @@ export default function DashboardView() {
     revenueSources,
     userXp,
     xpStats,
-    dailyLogs
+    dailyLogs,
+    leads,
+    leadDataSource
   } = useApp();
 
   const [inputUrl, setInputUrl] = useState('');
   const [showUrlInput, setShowUrlInput] = useState(false);
 
+
+  const leadDateKey = (value) => {
+    if (!value) return '';
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? String(value).slice(0, 10) : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  const selected = new Date(`${selectedDate}T00:00:00`);
+  const rollingNet = (days) => {
+    const start = new Date(selected); start.setDate(start.getDate() - (days - 1));
+    return dailyLogs.filter(log => {
+      const d = new Date(`${log.date}T00:00:00`);
+      return d >= start && d <= selected;
+    }).reduce((sum, log) => sum + (Number(log.revenue) || 0), 0);
+  };
+  const revenueEntries30 = dailyLogs.filter(log => {
+    const d = new Date(`${log.date}T00:00:00`);
+    const start = new Date(selected); start.setDate(start.getDate() - 29);
+    return d >= start && d <= selected;
+  }).flatMap(log => log.revenue_entries || []);
+  const newBuyers30 = revenueEntries30.filter(e => e.customerType === 'new').length;
+  const repeatBuyers30 = revenueEntries30.filter(e => e.customerType === 'repeat').length;
+  const leadPanel = {
+    today: leads.filter(l => leadDateKey(l.created_at) === selectedDate).length,
+    due: leads.filter(l => l.next_follow_up_at && leadDateKey(l.next_follow_up_at) <= selectedDate && !['purchased','lost','do_not_contact'].includes(l.status)).length,
+    notGroup: leads.filter(l => ['new','contacted','segmented'].includes(l.status)).length,
+    installing: leads.filter(l => l.status === 'installing').length,
+    net7: rollingNet(7),
+    net30: rollingNet(30),
+    newBuyers30,
+    repeatBuyers30,
+    action: getRoadmapAction(selectedDate)
+  };
+  const LeadRevenuePanel = (
+    <div className="os-card" style={{ borderTop: '4px solid var(--color-revenue)', background: 'linear-gradient(180deg, #10251F 0%, #0F172A 100%)' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '12px' }}>
+        <div>
+          <h2 style={{ fontSize: '17px', fontWeight: 800, color: 'var(--text-primary)' }}>Lead & Revenue 300K/Hari</h2>
+          <p style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>Lantai bersih rolling 30 hari. Bottleneck: lead guru baru, bukan grup lama yang jenuh. Data lead: {leadDataSource === 'supabase' ? 'Supabase' : 'lokal'}.</p>
+        </div>
+        <button className="btn-primary" onClick={() => setCurrentView('lead_funnel')} style={{ fontSize: '12px' }}>Buka Lead Funnel <ArrowRight size={14} /></button>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '9px' }}>
+        {[
+          ['Lead baru hari ini', leadPanel.today],
+          ['Follow-up jatuh tempo', leadPanel.due],
+          ['Belum masuk grup', leadPanel.notGroup],
+          ['Instalasi belum selesai', leadPanel.installing],
+          ['Pembeli baru 30 hari', leadPanel.newBuyers30],
+          ['Repeat 30 hari', leadPanel.repeatBuyers30]
+        ].map(([label, value]) => (
+          <div key={label} className="os-card-elevated" style={{ padding: '11px' }}>
+            <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>{label}</div>
+            <div className="font-mono" style={{ fontSize: '22px', fontWeight: 800, color: 'var(--text-primary)' }}>{value}</div>
+          </div>
+        ))}
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '9px', marginTop: '9px' }}>
+        <div className="os-card-elevated">
+          <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>Net rolling 7 hari / target Rp2.100.000</div>
+          <div className="font-mono" style={{ fontSize: '19px', fontWeight: 800, color: 'var(--color-revenue)' }}>{formatRp(leadPanel.net7)} ({Math.min(100, Math.round(leadPanel.net7 / 2100000 * 100))}%)</div>
+        </div>
+        <div className="os-card-elevated">
+          <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>Net rolling 30 hari / target Rp9.000.000</div>
+          <div className="font-mono" style={{ fontSize: '19px', fontWeight: 800, color: 'var(--color-revenue)' }}>{formatRp(leadPanel.net30)} ({Math.min(100, Math.round(leadPanel.net30 / 9000000 * 100))}%)</div>
+        </div>
+        <div className="os-card-elevated">
+          <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>Aksi roadmap tanggal ini</div>
+          <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)', marginTop: '3px' }}>{leadPanel.action ? leadPanel.action.title : 'Di luar sprint/roadmap aktif'}</div>
+          <div style={{ fontSize: '11px', color: 'var(--text-secondary)', lineHeight: 1.45 }}>{leadPanel.action ? leadPanel.action.action : 'Fokus follow-up lead dan satu konten penarik lead.'}</div>
+        </div>
+      </div>
+    </div>
+  );
+
   if (!activeDay) {
     return (
-      <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-secondary)' }}>
-        Memuat data kalender...
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: '1400px', margin: '0 auto', width: '100%' }}>
+        {LeadRevenuePanel}
+        <div className="os-card" style={{ padding: '24px', textAlign: 'center', color: 'var(--text-secondary)' }}>
+          Data kalender lama belum tersedia. Roadmap aktif ada di menu 13-Week Sprints.
+        </div>
       </div>
     );
   }
@@ -98,8 +178,8 @@ export default function DashboardView() {
 
   const weekNum = activeDay.week_number;
   const currentFase = weekNum <= 4 ? 1 : (weekNum <= 8 ? 2 : 3);
-  const phaseNetTarget = currentFase === 1 ? 'Rp 350.000' : (currentFase === 2 ? 'Rp 425.000' : 'Rp 500.000');
-  const phaseGrossWeek = currentFase === 1 ? 'Rp 2.914.506' : (currentFase === 2 ? 'Rp 3.497.840' : 'Rp 4.081.173');
+  const phaseNetTarget = 'Rp 300.000 rolling';
+  const phaseGrossWeek = 'Rp 2.526.000';
 
   // Today tactical revenue from activeDailyLog
   const todayRevenue = Number(activeDailyLog?.revenue) || 0;
@@ -115,6 +195,8 @@ export default function DashboardView() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: '1400px', margin: '0 auto', width: '100%' }}>
+
+      {LeadRevenuePanel}
 
       {/* TODAY'S STRATEGIC BATTLECARD HERO WIDGET */}
       <div className="os-card" style={{ borderColor: isDone ? 'rgba(16, 185, 129, 0.4)' : 'var(--border-subtle)', background: 'linear-gradient(180deg, #111827 0%, #0F172A 100%)' }}>
@@ -597,7 +679,7 @@ export default function DashboardView() {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
           <h2 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <TrendingUp size={18} color="var(--color-revenue)" />
-            <span>Target Finansial & Roadmap 500K Bersih / Hari</span>
+            <span>Target Finansial & Roadmap 300K Bersih / Hari</span>
           </h2>
           <span className="badge badge-done font-mono">
             Weighted AOV: Rp 169.000
@@ -611,10 +693,10 @@ export default function DashboardView() {
               TARGET BERSIH / HARI (NORTH STAR)
             </div>
             <div className="font-mono" style={{ fontSize: '26px', fontWeight: 800, color: 'var(--color-revenue)' }}>
-              Rp 500.000
+              Rp 300.000
             </div>
             <div style={{ fontSize: '12px', color: 'var(--text-tertiary)', marginTop: '4px' }}>
-              Fase {currentFase} Target: <strong style={{ color: 'var(--text-primary)' }}>{phaseNetTarget} / hari</strong>
+              Target lantai: <strong style={{ color: 'var(--text-primary)' }}>{phaseNetTarget} / hari</strong>
             </div>
           </div>
 
@@ -623,7 +705,7 @@ export default function DashboardView() {
               TARGET BERSIH / BULAN (30 HARI)
             </div>
             <div className="font-mono" style={{ fontSize: '26px', fontWeight: 800, color: 'var(--text-primary)' }}>
-              Rp 15.000.000
+              Rp 9.000.000
             </div>
             <div style={{ fontSize: '12px', color: 'var(--text-tertiary)', marginTop: '4px' }}>
               Fixed cost: <strong style={{ color: '#F87171' }}>Rp 741.667 / bln</strong> (AI + Domain)
@@ -647,10 +729,10 @@ export default function DashboardView() {
               KEBUTUHAN PENJUALAN HARIAN
             </div>
             <div className="font-mono" style={{ fontSize: '26px', fontWeight: 800, color: '#FBBF24' }}>
-              ~3.5 Transaksi
+              ~2,1 Transaksi hero
             </div>
             <div style={{ fontSize: '12px', color: 'var(--text-tertiary)', marginTop: '4px' }}>
-              Setara 24 penjualan hero product per minggu
+              Atau bauran hero + pendamping + layanan
             </div>
           </div>
 

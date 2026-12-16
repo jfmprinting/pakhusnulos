@@ -20,11 +20,15 @@ import {
   Timer,
   PlusCircle,
   DollarSign,
-  Settings
+  Settings,
+  Users,
+  LogOut,
+  AlertTriangle
 } from 'lucide-react';
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Today Cockpit', icon: LayoutDashboard },
+  { id: 'lead_funnel', label: 'Lead Funnel', icon: Users },
   { id: 'calendar', label: 'Master Calendar 91D', icon: CalendarDays },
   { id: 'daily_social', label: 'Daily Social (TikTok)', icon: Share2 },
   { id: 'wa_station', label: 'WhatsApp Station', icon: MessageSquare },
@@ -46,7 +50,10 @@ export function Sidebar() {
     setShowSettingsModal,
     userXp,
     userBadges,
-    activeDay
+    activeDay,
+    authSession,
+    transitionMode,
+    signOut
   } = useApp();
 
   const weekNum = activeDay ? activeDay.week_number : 1;
@@ -193,10 +200,20 @@ export function Sidebar() {
           <span>Aturan Emas SOP</span>
         </button>
 
+        <button onClick={signOut} className="btn-secondary" style={{ width: '100%', fontSize: '12px', justifyContent: 'flex-start' }}>
+          <LogOut size={15} color="#F87171" />
+          <span>{authSession ? 'Logout Admin' : 'Keluar Mode Transisi'}</span>
+        </button>
+        {transitionMode && !authSession && (
+          <div style={{ display: 'flex', gap: '6px', fontSize: '11px', color: '#FDE68A', lineHeight: 1.4 }}>
+            <AlertTriangle size={14} style={{ flexShrink: 0 }} />
+            <span>Mode transisi: login admin sebelum migration 004.</span>
+          </div>
+        )}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-tertiary)', padding: '0 4px' }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
             <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10B981', display: 'inline-block' }}></span>
-            Supabase Live
+            {authSession ? 'Admin Login' : transitionMode ? 'Mode Transisi' : 'Supabase Live'}
           </span>
           <span className="font-mono">Fase {currentFase}</span>
         </div>
@@ -341,6 +358,14 @@ export function MobileBottomDock({ onOpenMobileMenu }) {
       >
         <LayoutDashboard size={19} />
         <span>Today</span>
+      </button>
+
+      <button
+        className={`dock-item ${currentView === 'lead_funnel' ? 'active' : ''}`}
+        onClick={() => setCurrentView('lead_funnel')}
+      >
+        <Users size={19} />
+        <span>Lead</span>
       </button>
 
       <button

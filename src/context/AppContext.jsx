@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import confetti from 'canvas-confetti';
+import { DEFAULT_CAMPAIGN_SOURCES, DEFAULT_FUNNEL_TEMPLATES, normalizeWhatsapp } from '../lib/roadmap300k';
 import {
   calculateLevel,
   checkBadgeUnlock,
@@ -35,11 +36,11 @@ export function AppProvider({ children }) {
   // Post & Cuan tables
   const [platforms, setPlatforms] = useState([]);
   const [userSettings, setUserSettings] = useState({
-    daily_net_target: 500000,
-    monthly_net_target: 15000000,
+    daily_net_target: 300000,
+    monthly_net_target: 9000000,
     affiliate_rate: 0.40,
     monthly_fixed_cost: 742000,
-    weekly_gross_target: 3500000,
+    weekly_gross_target: 2526000,
     lock_hour: 20
   });
   const [userXp, setUserXp] = useState({ total_xp: 3445, level: 35 });
@@ -47,6 +48,16 @@ export function AppProvider({ children }) {
   const [revenueSources, setRevenueSources] = useState([]);
   const [dailyLogs, setDailyLogs] = useState([]);
   const [focusSessions, setFocusSessions] = useState([]);
+  const [leads, setLeads] = useState([]);
+  const [leadActivities, setLeadActivities] = useState([]);
+  const [campaignSources, setCampaignSources] = useState(DEFAULT_CAMPAIGN_SOURCES);
+  const [funnelTemplates, setFunnelTemplates] = useState(DEFAULT_FUNNEL_TEMPLATES);
+  const [leadDataSource, setLeadDataSource] = useState('local');
+  const [authSession, setAuthSession] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [transitionMode, setTransitionMode] = useState(() => {
+    try { return localStorage.getItem('pak-husnul-os-transition-mode') === '1'; } catch { return false; }
+  });
 
   // Active Selected Date (default to today's local date)
   const getLocalDate = () => {
@@ -83,6 +94,46 @@ export function AppProvider({ children }) {
     } catch (e) {
       // Ignore if confetti fails
     }
+  };
+
+
+  const readLocalLeads = () => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem('pak-husnul-os-leads') || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch { return []; }
+  };
+  const readLocalActivities = () => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem('pak-husnul-os-lead-activities') || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch { return []; }
+  };
+  const persistLocalLeads = (nextLeads, nextActivities = leadActivities) => {
+    try {
+      localStorage.setItem('pak-husnul-os-leads', JSON.stringify(nextLeads));
+      localStorage.setItem('pak-husnul-os-lead-activities', JSON.stringify(nextActivities));
+    } catch (err) { console.warn('Gagal menyimpan lead lokal:', err); }
+  };
+
+  const fetchLeadData = async () => {
+    const [leadRes, activityRes, sourceRes, templateRes] = await Promise.all([
+      supabase.from('leads').select('*').order('created_at', { ascending: false }),
+      supabase.from('lead_activities').select('*').order('created_at', { ascending: false }).limit(500),
+      supabase.from('campaign_sources').select('*').order('code', { ascending: true }),
+      supabase.from('funnel_templates').select('*').eq('is_active', true).order('sort_order', { ascending: true })
+    ]);
+    if (!leadRes.error && Array.isArray(leadRes.data)) {
+      setLeads(leadRes.data);
+      setLeadDataSource('supabase');
+    } else {
+      setLeads(readLocalLeads());
+      setLeadDataSource('local');
+    }
+    if (!activityRes.error && Array.isArray(activityRes.data)) setLeadActivities(activityRes.data);
+    else setLeadActivities(readLocalActivities());
+    if (!sourceRes.error && sourceRes.data?.length) setCampaignSources(sourceRes.data);
+    if (!templateRes.error && templateRes.data?.length) setFunnelTemplates(templateRes.data);
   };
 
   // Fetch initial data from Supabase
@@ -162,6 +213,7 @@ export function AppProvider({ children }) {
         console.warn('Tabel product_variants belum ada. Jalankan migrations/001_product_master_variants.sql');
       }
 
+      await fetchLeadData();
     } catch (err) {
       console.error('Error fetching Supabase data:', err);
       setError(err.message || 'Gagal memuat data dari Supabase');
@@ -171,8 +223,46 @@ export function AppProvider({ children }) {
   };
 
   useEffect(() => {
-    fetchAllData();
+    let mounted = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (!mounted) return;
+      setAuthSession(data.session || null);
+      setAuthLoading(false);
+    }).catch(() => { if (mounted) setAuthLoading(false); });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setAuthSession(session || null);
+      setAuthLoading(false);
+      if (session) {
+        setTransitionMode(false);
+        try { localStorage.removeItem('pak-husnul-os-transition-mode'); } catch {}
+      }
+    });
+    return () => { mounted = false; listener?.subscription?.unsubscribe(); };
   }, []);
+
+  useEffect(() => {
+    if (!authLoading && (authSession || transitionMode)) fetchAllData();
+    if (!authLoading && !authSession && !transitionMode) setLoading(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authLoading, authSession?.access_token, transitionMode]);
+
+  const signIn = async (email, password) => {
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (!error && data.session) setAuthSession(data.session);
+    return { data, error };
+  };
+
+  const signOut = async () => {
+    await supabase.auth.signOut().catch(() => {});
+    setAuthSession(null);
+    setTransitionMode(false);
+    try { localStorage.removeItem('pak-husnul-os-transition-mode'); } catch {}
+  };
+
+  const enterTransitionMode = () => {
+    setTransitionMode(true);
+    try { localStorage.setItem('pak-husnul-os-transition-mode', '1'); } catch {}
+  };
 
   // ADD XP AND LEVEL UP HANDLER
   const addXP = async (amount) => {
@@ -517,6 +607,135 @@ export function AppProvider({ children }) {
     }
   };
 
+
+  // ==========================================
+  // CRUD: LEAD FUNNEL (Supabase, fallback lokal)
+  // ==========================================
+  const addLeadActivity = async (leadId, activityType, note = '', fromStatus = null, toStatus = null, currentActivities = leadActivities) => {
+    const activity = {
+      id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`,
+      lead_id: leadId,
+      activity_type: activityType,
+      from_status: fromStatus,
+      to_status: toStatus,
+      note,
+      created_at: new Date().toISOString()
+    };
+    const nextActivities = [activity, ...currentActivities];
+    setLeadActivities(nextActivities);
+    if (leadDataSource === 'supabase') {
+      const { data, error } = await supabase.from('lead_activities').insert([{
+        lead_id: leadId, activity_type: activityType, from_status: fromStatus, to_status: toStatus, note
+      }]).select();
+      if (!error && data?.[0]) {
+        const synced = [data[0], ...currentActivities];
+        setLeadActivities(synced);
+        return synced;
+      }
+    }
+    persistLocalLeads(leads, nextActivities);
+    return nextActivities;
+  };
+
+  const addLead = async (leadData) => {
+    const now = new Date().toISOString();
+    const payload = {
+      name: String(leadData.name || '').trim(),
+      whatsapp: normalizeWhatsapp(leadData.whatsapp),
+      source_code: leadData.source_code || 'DIRECT',
+      platform: leadData.platform || null,
+      campaign: leadData.campaign || 'presensi-kelas',
+      education_level: leadData.education_level || null,
+      role: leadData.role || null,
+      class_count: leadData.class_count === '' || leadData.class_count == null ? null : Number(leadData.class_count),
+      main_problem: leadData.main_problem || null,
+      status: leadData.status || 'new',
+      customer_type: leadData.customer_type || 'unknown',
+      next_follow_up_at: leadData.next_follow_up_at || null,
+      notes: leadData.notes || null,
+      consent_at: leadData.consent_at || now,
+      metadata: leadData.metadata || {}
+    };
+    if (leadDataSource === 'supabase') {
+      const { data, error } = await supabase.from('leads').insert([payload]).select();
+      if (!error && data?.[0]) {
+        setLeads(prev => [data[0], ...prev]);
+        await addLeadActivity(data[0].id, 'created', 'Lead ditambahkan', null, data[0].status);
+        showToast('Lead berhasil ditambahkan ke Supabase');
+        return data[0];
+      }
+      console.warn('Insert lead Supabase gagal, memakai lokal:', error?.message);
+      setLeadDataSource('local');
+    }
+    const localLead = { id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}`, created_at: now, updated_at: now, ...payload };
+    const nextLeads = [localLead, ...leads];
+    setLeads(nextLeads);
+    const activity = { id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-a`, lead_id: localLead.id, activity_type: 'created', from_status: null, to_status: localLead.status, note: 'Lead ditambahkan (lokal)', created_at: now };
+    const nextActivities = [activity, ...leadActivities];
+    setLeadActivities(nextActivities);
+    persistLocalLeads(nextLeads, nextActivities);
+    showToast('Lead tersimpan lokal (tabel Supabase belum tersedia/terkunci)');
+    return localLead;
+  };
+
+  const updateLead = async (id, updates, activityNote = '') => {
+    const previous = leads.find(l => l.id === id);
+    const cleanUpdates = Object.fromEntries(Object.entries({ ...updates, updated_at: new Date().toISOString() }).filter(([, v]) => v !== undefined));
+    if (cleanUpdates.whatsapp) cleanUpdates.whatsapp = normalizeWhatsapp(cleanUpdates.whatsapp);
+    if (cleanUpdates.class_count === '') cleanUpdates.class_count = null;
+    else if (cleanUpdates.class_count != null) cleanUpdates.class_count = Number(cleanUpdates.class_count);
+    const nextLeads = leads.map(l => l.id === id ? { ...l, ...cleanUpdates } : l);
+    setLeads(nextLeads);
+    let synced = false;
+    if (leadDataSource === 'supabase') {
+      const { error } = await supabase.from('leads').update(cleanUpdates).eq('id', id);
+      synced = !error;
+      if (error) {
+        console.warn('Update lead Supabase gagal, memakai lokal:', error.message);
+        setLeadDataSource('local');
+      }
+    }
+    const statusChanged = previous && cleanUpdates.status && previous.status !== cleanUpdates.status;
+    const activity = {
+      id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-a`,
+      lead_id: id,
+      activity_type: statusChanged ? 'status_change' : 'updated',
+      from_status: previous?.status || null,
+      to_status: cleanUpdates.status || previous?.status || null,
+      note: activityNote || (statusChanged ? `Status ${previous.status} → ${cleanUpdates.status}` : 'Lead diperbarui'),
+      created_at: new Date().toISOString()
+    };
+    const nextActivities = [activity, ...leadActivities];
+    setLeadActivities(nextActivities);
+    if (synced) {
+      await supabase.from('lead_activities').insert([{
+        lead_id: id, activity_type: activity.activity_type, from_status: activity.from_status,
+        to_status: activity.to_status, note: activity.note
+      }]);
+    } else {
+      persistLocalLeads(nextLeads, nextActivities);
+    }
+    showToast(synced ? 'Lead diperbarui di Supabase' : 'Lead diperbarui lokal');
+    return nextLeads.find(l => l.id === id);
+  };
+
+  const deleteLead = async (id) => {
+    const nextLeads = leads.filter(l => l.id !== id);
+    const nextActivities = leadActivities.filter(a => a.lead_id !== id);
+    setLeads(nextLeads);
+    setLeadActivities(nextActivities);
+    if (leadDataSource === 'supabase') {
+      const { error } = await supabase.from('leads').delete().eq('id', id);
+      if (error) {
+        setLeadDataSource('local');
+        persistLocalLeads(nextLeads, nextActivities);
+      }
+    } else {
+      persistLocalLeads(nextLeads, nextActivities);
+    }
+    showToast('Lead dihapus');
+  };
+
   // Update Master Calendar Item Status
   const updateCalendarStatus = async (date, newStatus) => {
     setCalendar(prev => prev.map(item => item.date === date ? { ...item, status: newStatus } : item));
@@ -666,6 +885,17 @@ export function AppProvider({ children }) {
     triggerConfetti();
     addXP(XP_PER_REVENUE);
     showToast(`Cuan berhasil dicatat! (+${XP_PER_REVENUE} XP)`);
+    if (entry.lead_id) {
+      await updateLead(entry.lead_id, {
+        status: 'purchased',
+        purchased_product: entry.product || 'Produk/layanan',
+        purchased_at: new Date(`${targetDate}T12:00:00`).toISOString(),
+        purchase_amount: Number(entry.grossAmount ?? entry.amount) || 0,
+        customer_type: entry.customerType || 'new',
+        source_code: entry.source_code || undefined,
+        campaign: entry.campaign || 'presensi-kelas'
+      }, 'Pembelian tercatat dari Catat Cuan');
+    }
 
     try {
       const { error } = await supabase
@@ -797,6 +1027,17 @@ export function AppProvider({ children }) {
       revenueSources,
       dailyLogs,
       focusSessions,
+      leads,
+      leadActivities,
+      campaignSources,
+      funnelTemplates,
+      leadDataSource,
+      authSession,
+      authLoading,
+      transitionMode,
+      signIn,
+      signOut,
+      enterTransitionMode,
       activeDailyLog,
       xpStats,
 
@@ -842,6 +1083,10 @@ export function AppProvider({ children }) {
       addSumberBelajar,
       updateSumberBelajar,
       deleteSumberBelajar,
+      addLead,
+      updateLead,
+      deleteLead,
+      addLeadActivity,
 
       // Post & Cuan actions
       updatePlatformPost,

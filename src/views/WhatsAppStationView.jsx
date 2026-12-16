@@ -24,7 +24,9 @@ export default function WhatsAppStationView() {
     selectedDate,
     setShowSettingsModal,
     heroProducts,
-    userSettings
+    userSettings,
+    funnelTemplates,
+    leads
   } = useApp();
 
   const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -42,6 +44,7 @@ export default function WhatsAppStationView() {
   const [generatedClosed, setGeneratedClosed] = useState('');
   const [showAiPanel, setShowAiPanel] = useState(false);
   const [aiContext, setAiContext] = useState('');
+  const [showFunnelPanel, setShowFunnelPanel] = useState(true);
 
   const activePlaybook = waPlaybook.find(w => w.day_name.toLowerCase() === activeDayName.toLowerCase()) || waPlaybook[0];
 
@@ -286,6 +289,30 @@ Output HANYA isi pesan saja, tanpa label, tanpa penjelasan.`;
             </div>
           </div>
         )}
+      </div>
+
+      <div className="os-card" style={{ padding: '16px', borderTop: '4px solid var(--color-revenue)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <div>
+            <h2 style={{ fontSize: '16px', fontWeight: 800, color: 'var(--text-primary)' }}>Funnel Presensi Kelas — Sequence Lead Baru</h2>
+            <p style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>Untuk lead baru dari konten/landing page. Bukan broadcast promo berulang ke grup lama yang jenuh.</p>
+          </div>
+          <button className="btn-secondary" onClick={() => setShowFunnelPanel(!showFunnelPanel)} style={{ fontSize: '12px' }}>{showFunnelPanel ? 'Sembunyikan' : 'Tampilkan'} Sequence</button>
+        </div>
+        {showFunnelPanel && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '10px', marginTop: '14px' }}>
+            {(funnelTemplates || []).map(template => (
+              <div key={template.id || template.stage} className="os-card-elevated" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '10px' }}>
+                <div>
+                  <strong style={{ fontSize: '13px', color: 'var(--text-primary)' }}>{template.title}</strong>
+                  <p style={{ fontSize: '12px', color: 'var(--text-secondary)', whiteSpace: 'pre-wrap', lineHeight: 1.5, marginTop: '6px' }}>{template.body}</p>
+                </div>
+                <button className="btn-outline-wa" onClick={() => handleCopy(template.body, template.title)} style={{ width: '100%', justifyContent: 'center' }}><Copy size={14} /> Salin Sequence</button>
+              </div>
+            ))}
+          </div>
+        )}
+        <p style={{ fontSize: '11px', color: 'var(--text-tertiary)', marginTop: '10px' }}>Lead tercatat: {leads?.length || 0}. Placeholder link grup/WA admin diisi pada landing page dan pesan tersemat grup.</p>
       </div>
 
       {/* MOBILE SEGMENTED TAB SWITCHER */}

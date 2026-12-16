@@ -16,7 +16,7 @@ export default function RevenueSimulatorView() {
 
   // Excel Default Parameters
   const defaultParams = {
-    targetNetPerDay: 500000,
+    targetNetPerDay: 300000,
     daysPerMonth: 30,
     aiSubPerProd: 350000,
     numHeroProducts: 2,
@@ -35,7 +35,7 @@ export default function RevenueSimulatorView() {
 
   const handleReset = () => {
     setParams(defaultParams);
-    showToast('Parameter dikembalikan ke nilai default Excel');
+    showToast('Parameter dikembalikan ke target lantai 300K');
   };
 
   // Live Formula Calculations
@@ -65,9 +65,11 @@ export default function RevenueSimulatorView() {
     return Math.round((netWeek + fixedWeek) / retainedFactor);
   };
 
-  const p1GrossWeek = calcPhaseGrossWeek(350000);
-  const p2GrossWeek = calcPhaseGrossWeek(425000);
-  const p3GrossWeek = calcPhaseGrossWeek(500000);
+  const p1GrossWeek = calcPhaseGrossWeek(300000);
+  const p2GrossWeek = calcPhaseGrossWeek(300000);
+  const p3GrossWeek = calcPhaseGrossWeek(300000);
+  const heroTransactionsMonth = 38;
+  const leadNeeds = [0.02, 0.05, 0.10].map(rate => ({ rate, month: Math.ceil(heroTransactionsMonth / rate), day: Math.ceil((heroTransactionsMonth / rate) / params.daysPerMonth) }));
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: '1400px', margin: '0 auto', width: '100%' }}>
@@ -78,7 +80,7 @@ export default function RevenueSimulatorView() {
           <div>
             <h1 style={{ fontSize: '18px', fontWeight: 800, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Calculator size={20} color="var(--color-revenue)" />
-              <span>Interactive Revenue & Economic Simulator (Roadmap 500K)</span>
+              <span>Interactive Revenue & Economic Simulator (Roadmap 300K)</span>
             </h1>
             <p style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
               Eksperimen dinamis: uji perubahan harga, bauran produk, komisi affiliate, dan target net
@@ -303,27 +305,27 @@ export default function RevenueSimulatorView() {
                 <tbody>
                   <tr>
                     <td><strong>Fase 1</strong></td>
-                    <td>Hari 1-30</td>
-                    <td className="font-mono">Rp 350.000</td>
-                    <td className="font-mono">Rp 10.500.000</td>
+                    <td>Pekan 1-4: buktikan funnel</td>
+                    <td className="font-mono">Rp 300.000</td>
+                    <td className="font-mono">Rp 9.000.000</td>
                     <td className="font-mono" style={{ color: 'var(--color-revenue)', fontWeight: 700 }}>
                       Rp {p1GrossWeek.toLocaleString('id-ID')}
                     </td>
                   </tr>
                   <tr>
                     <td><strong>Fase 2</strong></td>
-                    <td>Hari 31-60</td>
-                    <td className="font-mono">Rp 425.000</td>
-                    <td className="font-mono">Rp 12.750.000</td>
+                    <td>Pekan 5-8: scale pemenang</td>
+                    <td className="font-mono">Rp 300.000</td>
+                    <td className="font-mono">Rp 9.000.000</td>
                     <td className="font-mono" style={{ color: 'var(--color-revenue)', fontWeight: 700 }}>
                       Rp {p2GrossWeek.toLocaleString('id-ID')}
                     </td>
                   </tr>
                   <tr>
                     <td><strong>Fase 3</strong></td>
-                    <td>Hari 61-90</td>
-                    <td className="font-mono">Rp 500.000</td>
-                    <td className="font-mono">Rp 15.000.000</td>
+                    <td>Pekan 9-13: stabilkan lantai</td>
+                    <td className="font-mono">Rp 300.000</td>
+                    <td className="font-mono">Rp 9.000.000</td>
                     <td className="font-mono" style={{ color: 'var(--color-revenue)', fontWeight: 700 }}>
                       Rp {p3GrossWeek.toLocaleString('id-ID')}
                     </td>
@@ -335,6 +337,22 @@ export default function RevenueSimulatorView() {
 
         </div>
 
+      </div>
+
+      <div className="os-card" style={{ borderTop: '4px solid var(--color-revenue)' }}>
+        <h2 style={{ fontSize: '16px', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '6px' }}>Kebutuhan Lead & Bauran 300K</h2>
+        <p style={{ fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+          Contoh bauran gross sekitar Rp10,91 juta/bulan: 38 transaksi hero x AOV Rp169.000, 12 transaksi kelas/pendamping x Rp149.000, dan layanan NGOPI/training/custom Rp2,7 juta. Dengan kebocoran blended 10% dan fixed cost roadmap, hasilnya sekitar Rp9,08 juta bersih/30 hari.
+        </p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '10px', marginTop: '12px' }}>
+          {leadNeeds.map(item => (
+            <div key={item.rate} className="os-card-elevated">
+              <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>Conversion lead → pembeli hero {Math.round(item.rate * 100)}%</div>
+              <div className="font-mono" style={{ fontSize: '21px', fontWeight: 800, color: 'var(--color-revenue)' }}>{item.month.toLocaleString('id-ID')} lead/bulan</div>
+              <div style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}>Sekitar {item.day} lead/hari untuk 38 transaksi hero</div>
+            </div>
+          ))}
+        </div>
       </div>
 
     </div>

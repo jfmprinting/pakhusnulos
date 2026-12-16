@@ -118,9 +118,9 @@ export default function MasterCalendarView() {
             className="select-field"
           >
             <option value="ALL">Semua Fase (1, 2, 3)</option>
-            <option value="1">Fase 1: Hari 1-30 (350K/hari)</option>
-            <option value="2">Fase 2: Hari 31-60 (425K/hari)</option>
-            <option value="3">Fase 3: Hari 61-90 (500K/hari)</option>
+            <option value="1">Fase 1 lama: Hari 1-30 (arsip)</option>
+            <option value="2">Fase 2 lama: Hari 31-60 (arsip)</option>
+            <option value="3">Fase 3 lama: Hari 61-90 (arsip)</option>
           </select>
 
           <select

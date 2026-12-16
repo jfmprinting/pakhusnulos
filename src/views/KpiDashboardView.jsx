@@ -58,7 +58,9 @@ export default function KpiDashboardView() {
     dailyLogs,
     userSettings,
     platforms,
-    revenueSources
+    revenueSources,
+    leads,
+    leadDataSource
   } = useApp();
 
   const [topTab, setTopTab] = useState('statistik'); // 'statistik' | '11_kpi'
@@ -238,8 +240,8 @@ export default function KpiDashboardView() {
       .sort((a, b) => b.amount - a.amount)
       .slice(0, 5);
 
-    const monthlyTarget = Number(userSettings?.monthly_net_target) || 15000000;
-    const dailyTarget = Number(userSettings?.daily_net_target) || 500000;
+    const monthlyTarget = Number(userSettings?.monthly_net_target) || 9000000;
+    const dailyTarget = Number(userSettings?.daily_net_target) || 300000;
     const fixedCost = Number(userSettings?.monthly_fixed_cost) || 742000;
 
     const daysInMonth = new Date(todayDate.getFullYear(), todayDate.getMonth() + 1, 0).getDate();
@@ -411,7 +413,7 @@ export default function KpiDashboardView() {
                 Statistik & Revenue Control Center
               </h1>
               <p style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
-                Pusat kendali ritme postingan, realisasi cuan 15M, dan metrik lintas-mesin 90 hari
+                Pusat kendali ritme postingan, realisasi cuan 9M rolling 30 hari, dan metrik lintas-mesin 90 hari
               </p>
             </div>
           </div>
@@ -432,6 +434,22 @@ export default function KpiDashboardView() {
               11 KPI Strategis Excel
             </button>
           </div>
+        </div>
+      </div>
+
+      <div className="os-card" style={{ padding: '16px', borderTop: '4px solid var(--color-revenue)' }}>
+        <h2 style={{ fontSize: '15px', fontWeight: 800, color: 'var(--text-primary)' }}>Ringkasan Lead Funnel Presensi</h2>
+        <p style={{ fontSize: '12px', color: 'var(--text-secondary)', margin: '3px 0 12px' }}>Sumber data lead: {leadDataSource === 'supabase' ? 'Supabase' : 'lokal browser'}.</p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '9px' }}>
+          {[
+            ['Total lead', leads?.length || 0],
+            ['Masuk grup', (leads || []).filter(l => ['group_joined','installing','installed','offer_sent','purchased'].includes(l.status)).length],
+            ['Presensi pertama', (leads || []).filter(l => ['installed','offer_sent','purchased'].includes(l.status)).length],
+            ['Membeli', (leads || []).filter(l => l.status === 'purchased').length],
+            ['Conversion', `${leads?.length ? ((leads.filter(l => l.status === 'purchased').length / leads.length) * 100).toFixed(1) : '0.0'}%`]
+          ].map(([label, value]) => (
+            <div key={label} className="os-card-elevated"><div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>{label}</div><div className="font-mono" style={{ fontSize: '21px', fontWeight: 800, color: 'var(--text-primary)' }}>{value}</div></div>
+          ))}
         </div>
       </div>
 

@@ -92,10 +92,10 @@ export default function SettingsModal({ isOpen, onClose, initialTab = 'products'
   // Sync Financial Settings from userSettings
   useEffect(() => {
     if (userSettings) {
-      setFinDailyNet(String(userSettings.daily_net_target || 500000));
-      setFinMonthlyNet(String(userSettings.monthly_net_target || 15000000));
+      setFinDailyNet(String(userSettings.daily_net_target || 300000));
+      setFinMonthlyNet(String(userSettings.monthly_net_target || 9000000));
       setFinFixedCost(String(userSettings.monthly_fixed_cost || 742000));
-      setFinWeeklyGross(String(userSettings.weekly_gross_target || 3500000));
+      setFinWeeklyGross(String(userSettings.weekly_gross_target || 2526000));
       setFinAffiliateRate(String(Math.round((userSettings.affiliate_rate || 0.4) * 100)));
       setFinLockHour(String(userSettings.lock_hour || 20));
     }
@@ -219,10 +219,10 @@ export default function SettingsModal({ isOpen, onClose, initialTab = 'products'
   const handleSaveFinancial = (e) => {
     e.preventDefault();
     updateUserSettings({
-      daily_net_target: Number(finDailyNet) || 500000,
-      monthly_net_target: Number(finMonthlyNet) || 15000000,
+      daily_net_target: Number(finDailyNet) || 300000,
+      monthly_net_target: Number(finMonthlyNet) || 9000000,
       monthly_fixed_cost: Number(finFixedCost) || 742000,
-      weekly_gross_target: Number(finWeeklyGross) || 3500000,
+      weekly_gross_target: Number(finWeeklyGross) || 2526000,
       affiliate_rate: (Number(finAffiliateRate) || 40) / 100,
       lock_hour: Number(finLockHour) || 20
     });
@@ -776,7 +776,7 @@ export default function SettingsModal({ isOpen, onClose, initialTab = 'products'
                   <span>Formula Finansial Pak Husnul Master Content</span>
                 </div>
                 <div style={{ fontSize: '11px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                  Target net harian Rp 500.000 x 30 hari = Rp 15.000.000/bulan. Nilai di bawah ini digunakan secara otomatis di seluruh dashboard kontrol, gap pacing, dan simulator profit.
+                  Target lantai net Rp 300.000/hari x 30 hari = Rp 9.000.000/30 hari rolling. Nilai di bawah ini digunakan secara otomatis di seluruh dashboard kontrol, gap pacing, dan simulator profit.
                 </div>
               </div>
 
@@ -793,7 +793,7 @@ export default function SettingsModal({ isOpen, onClose, initialTab = 'products'
                     style={{ width: '100%', fontSize: '13px', fontWeight: 700 }}
                     required
                   />
-                  <span style={{ fontSize: '10px', color: 'var(--text-tertiary)' }}>Default: Rp 500.000 / hari</span>
+                  <span style={{ fontSize: '10px', color: 'var(--text-tertiary)' }}>Default: Rp 300.000 / hari</span>
                 </div>
 
                 <div>
@@ -808,7 +808,7 @@ export default function SettingsModal({ isOpen, onClose, initialTab = 'products'
                     style={{ width: '100%', fontSize: '13px', fontWeight: 700 }}
                     required
                   />
-                  <span style={{ fontSize: '10px', color: 'var(--text-tertiary)' }}>Default: Rp 15.000.000 / bulan</span>
+                  <span style={{ fontSize: '10px', color: 'var(--text-tertiary)' }}>Default: Rp 9.000.000 / 30 hari</span>
                 </div>
 
                 <div>

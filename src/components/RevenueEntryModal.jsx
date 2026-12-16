@@ -23,6 +23,7 @@ export default function RevenueEntryModal({
   revenueSources = [],
   heroProducts = [],
   productVariants = [],
+  leads = [],
   selectedDate,
   onOpenSettings
 }) {
@@ -35,7 +36,9 @@ export default function RevenueEntryModal({
   const [customerType, setCustomerType] = useState('new');
   const [channel, setChannel] = useState(DEFAULT_CHANNELS[0]);
   const [customChannel, setCustomChannel] = useState('');
-  const [campaign, setCampaign] = useState('');
+  const [campaign, setCampaign] = useState('presensi-kelas');
+  const [leadId, setLeadId] = useState('');
+  const [sourceCode, setSourceCode] = useState('');
   const [saleRoute, setSaleRoute] = useState('direct');
   const [affiliateName, setAffiliateName] = useState('');
   const [affiliateRate, setAffiliateRate] = useState('40');
@@ -112,7 +115,9 @@ export default function RevenueEntryModal({
       plan: plan.trim() || undefined,
       customerType,
       acquisitionChannel: finalChannel || undefined,
-      campaign: campaign.trim() || undefined,
+      campaign: campaign.trim() || 'presensi-kelas',
+      lead_id: leadId || undefined,
+      source_code: sourceCode.trim() || undefined,
       saleRoute,
       affiliateName: saleRoute === 'affiliate' ? affiliateName.trim() || undefined : undefined,
       affiliateRate: saleRoute === 'affiliate' ? rateNum : undefined,
@@ -126,7 +131,9 @@ export default function RevenueEntryModal({
     setGross('');
     setProduct('');
     setPlan('');
-    setCampaign('');
+    setCampaign('presensi-kelas');
+    setLeadId('');
+    setSourceCode('');
     setAffiliateName('');
     setCustomChannel('');
     onClose();
@@ -395,6 +402,20 @@ export default function RevenueEntryModal({
                 </div>
               )}
 
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '4px' }}>Lead Pembeli (Opsional)</label>
+                  <select value={leadId} onChange={e => { setLeadId(e.target.value); const lead = leads.find(l => l.id === e.target.value); if (lead) { setSourceCode(lead.source_code || ''); setCampaign(lead.campaign || 'presensi-kelas'); setCustomerType(lead.customer_type === 'repeat' ? 'repeat' : 'new'); } }} className="select-field" style={{ width: '100%', fontSize: '12px' }}>
+                    <option value="">-- Tanpa lead / repeat lama --</option>
+                    {leads.map(lead => <option key={lead.id} value={lead.id}>{lead.name} — {lead.whatsapp} ({lead.status})</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '4px' }}>Kode Sumber</label>
+                  <input type="text" value={sourceCode} onChange={e => setSourceCode(e.target.value)} placeholder="mis. TT-PRES-01" className="input-field" style={{ width: '100%', fontSize: '12px' }} />
+                </div>
+              </div>
+
               {/* CHANNEL & CAMPAIGN */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                 <div>
@@ -432,7 +453,7 @@ export default function RevenueEntryModal({
                     type="text"
                     value={campaign}
                     onChange={e => setCampaign(e.target.value)}
-                    placeholder="mis. Flash Sale Awal Bulan"
+                    placeholder="mis. presensi-kelas"
                     className="input-field"
                     style={{ width: '100%', fontSize: '12px' }}
                   />

@@ -17,6 +17,8 @@ import SumberBelajarView from './views/SumberBelajarView';
 import WeeklySprintsView from './views/WeeklySprintsView';
 import RevenueSimulatorView from './views/RevenueSimulatorView';
 import KpiDashboardView from './views/KpiDashboardView';
+import LeadFunnelView from './views/LeadFunnelView';
+import LoginView from './components/LoginView';
 
 function AppContent() {
   const {
@@ -39,11 +41,21 @@ function AppContent() {
     revenueSources,
     heroProducts,
     productVariants,
+    leads,
+    authSession,
+    authLoading,
+    transitionMode,
     selectedDate
   } = useApp();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [settingsInitialTab, setSettingsInitialTab] = useState('products');
+
+  if (authLoading) {
+    return <div style={{ minHeight: '100dvh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-app)', color: 'var(--text-secondary)' }}>Memeriksa sesi admin...</div>;
+  }
+
+  if (!authSession && !transitionMode) return <LoginView />;
 
   if (loading) {
     return (
@@ -95,6 +107,7 @@ function AppContent() {
           {currentView === 'weekly_sprints' && <WeeklySprintsView />}
           {currentView === 'simulator' && <RevenueSimulatorView />}
           {currentView === 'kpi' && <KpiDashboardView />}
+          {currentView === 'lead_funnel' && <LeadFunnelView />}
         </main>
       </div>
 
@@ -123,6 +136,7 @@ function AppContent() {
         revenueSources={revenueSources}
         heroProducts={heroProducts}
         productVariants={productVariants}
+        leads={leads}
         selectedDate={selectedDate}
         onOpenSettings={(tab) => {
           setSettingsInitialTab(tab || 'products');
