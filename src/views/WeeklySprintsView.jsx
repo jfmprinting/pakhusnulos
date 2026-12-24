@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { ROADMAP_300K_WEEKS, SPRINT_100K, BASELINE_300K } from '../lib/roadmap300k';
+import { ROADMAP_300K_WEEKS, SPRINT_100K, BASELINE_300K, SPRINT_FOCUS } from '../lib/roadmap300k';
 import { Kanban, Target, Users, MessageSquare, DollarSign, ArrowRight } from 'lucide-react';
 
 const formatRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(Number(n) || 0);
@@ -27,7 +27,12 @@ export default function WeeklySprintsView() {
             </div>
           ))}
         </div>
-        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '12px' }}>
+        {SPRINT_FOCUS.active && (
+          <p style={{ fontSize: '12px', color: '#FBBF24', marginTop: '10px', lineHeight: 1.5 }}>
+            Mode fokus sprint aktif sampai {SPRINT_FOCUS.until}. {SPRINT_FOCUS.note}
+          </p>
+        )}
+        <div style={{ display: SPRINT_FOCUS.active ? 'none' : 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '12px' }}>
           {['ALL','1','2','3'].map(phase => (
             <button key={phase} onClick={() => setPhaseFilter(phase)} className={`badge ${phaseFilter === phase ? 'badge-done' : 'badge-planned'}`} style={{ border: 'none', cursor: 'pointer', padding: '7px 12px' }}>
               {phase === 'ALL' ? 'Semua Fase' : `Fase ${phase}`}
@@ -70,7 +75,7 @@ export default function WeeklySprintsView() {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '16px' }}>
+      <div style={{ display: SPRINT_FOCUS.active ? 'none' : 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '16px' }}>
         {weeks.map(item => (
           <div key={item.week_number} className="os-card" style={{ padding: '18px', borderTop: `4px solid ${item.phase === 1 ? '#38BDF8' : item.phase === 2 ? '#F59E0B' : '#10B981'}`, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
             <div>

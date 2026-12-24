@@ -1,5 +1,6 @@
 import React from 'react';
 import { useApp } from '../context/AppContext';
+import { SPRINT_FOCUS } from '../lib/roadmap300k';
 import XpBar from './XpBar';
 import {
   LayoutDashboard,
@@ -34,10 +35,10 @@ const NAV_ITEMS = [
   { id: 'wa_station', label: 'WhatsApp Station', icon: MessageSquare },
   { id: 'youtube', label: 'YouTube Command', icon: Youtube },
   { id: 'sumber_belajar', label: 'Sumber Belajar (50)', icon: Database },
-  { id: 'weekly_sprints', label: '13-Week Sprints', icon: Kanban },
+  { id: 'weekly_sprints', label: 'Sprint 100K (14 Hari)', icon: Kanban },
   { id: 'simulator', label: 'Revenue Simulator', icon: Calculator },
   { id: 'kpi', label: 'Revenue Control & KPI', icon: TrendingUp }
-];
+].filter(item => !SPRINT_FOCUS.active || !SPRINT_FOCUS.hidden_views.includes(item.id));
 
 export function Sidebar() {
   const {
@@ -215,7 +216,7 @@ export function Sidebar() {
             <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10B981', display: 'inline-block' }}></span>
             {authSession ? 'Admin Login' : transitionMode ? 'Mode Transisi' : 'Supabase Live'}
           </span>
-          <span className="font-mono">Fase {currentFase}</span>
+          <span className="font-mono">Sprint 100K</span>
         </div>
       </div>
     </aside>
@@ -340,7 +341,7 @@ export function TopHeader() {
         </button>
 
         <span className="badge badge-channel-membership font-mono desktop-only" style={{ fontSize: '11px', padding: '4px 8px' }}>
-          Fase {currentFase}: W{weekNum}
+          Sprint 100K s/d 7 Jan
         </span>
       </div>
     </header>
@@ -369,19 +370,19 @@ export function MobileBottomDock({ onOpenMobileMenu }) {
       </button>
 
       <button
-        className={`dock-item ${currentView === 'calendar' ? 'active' : ''}`}
-        onClick={() => setCurrentView('calendar')}
+        className={`dock-item ${currentView === 'weekly_sprints' ? 'active' : ''}`}
+        onClick={() => setCurrentView('weekly_sprints')}
       >
-        <CalendarDays size={19} />
-        <span>Kalender</span>
+        <Kanban size={19} />
+        <span>Sprint</span>
       </button>
 
       <button
-        className={`dock-item ${currentView === 'daily_social' ? 'active' : ''}`}
-        onClick={() => setCurrentView('daily_social')}
+        className={`dock-item ${currentView === 'kpi' ? 'active' : ''}`}
+        onClick={() => setCurrentView('kpi')}
       >
-        <Share2 size={19} />
-        <span>Social</span>
+        <TrendingUp size={19} />
+        <span>KPI</span>
       </button>
 
       <button

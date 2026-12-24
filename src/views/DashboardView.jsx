@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { cleanDash } from '../lib/utils';
-import { getRoadmapAction, BASELINE_300K, SPRINT_100K } from '../lib/roadmap300k';
+import { getRoadmapAction, BASELINE_300K, SPRINT_100K, SPRINT_FOCUS } from '../lib/roadmap300k';
 import {
   CheckCircle2,
   Circle,
@@ -145,6 +145,17 @@ export default function DashboardView() {
       </div>
     </div>
   );
+
+  if (SPRINT_FOCUS.active) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: '1400px', margin: '0 auto', width: '100%' }}>
+        {LeadRevenuePanel}
+        <div className="os-card" style={{ padding: '16px', color: 'var(--text-secondary)', fontSize: '12px', lineHeight: 1.6 }}>
+          Mode fokus sprint aktif sampai {SPRINT_FOCUS.until}. {SPRINT_FOCUS.note} Aksi hari ini ada di panel atas dan menu Sprint 100K (14 Hari).
+        </div>
+      </div>
+    );
+  }
 
   if (!activeDay) {
     return (

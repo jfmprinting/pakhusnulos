@@ -19,6 +19,7 @@ import RevenueSimulatorView from './views/RevenueSimulatorView';
 import KpiDashboardView from './views/KpiDashboardView';
 import LeadFunnelView from './views/LeadFunnelView';
 import LoginView from './components/LoginView';
+import { SPRINT_FOCUS } from './lib/roadmap300k';
 
 function AppContent() {
   const {
@@ -99,13 +100,13 @@ function AppContent() {
         <TopHeader />
         <main className="main-wrapper">
           {currentView === 'dashboard' && <DashboardView />}
-          {currentView === 'calendar' && <MasterCalendarView />}
-          {currentView === 'daily_social' && <DailySocialView />}
+          {currentView === 'calendar' && (SPRINT_FOCUS.active ? <WeeklySprintsView /> : <MasterCalendarView />)}
+          {currentView === 'daily_social' && (SPRINT_FOCUS.active ? <WeeklySprintsView /> : <DailySocialView />)}
           {currentView === 'wa_station' && <WhatsAppStationView />}
-          {currentView === 'youtube' && <YouTubeCommandView />}
-          {currentView === 'sumber_belajar' && <SumberBelajarView />}
+          {currentView === 'youtube' && (SPRINT_FOCUS.active ? <WeeklySprintsView /> : <YouTubeCommandView />)}
+          {currentView === 'sumber_belajar' && (SPRINT_FOCUS.active ? <WeeklySprintsView /> : <SumberBelajarView />)}
           {currentView === 'weekly_sprints' && <WeeklySprintsView />}
-          {currentView === 'simulator' && <RevenueSimulatorView />}
+          {currentView === 'simulator' && (SPRINT_FOCUS.active ? <WeeklySprintsView /> : <RevenueSimulatorView />)}
           {currentView === 'kpi' && <KpiDashboardView />}
           {currentView === 'lead_funnel' && <LeadFunnelView />}
         </main>

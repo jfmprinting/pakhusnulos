@@ -88,6 +88,16 @@ export const SPRINT_100K = {
   ]
 };
 
+// Mode fokus sprint: target dan menu lain dikesampingkan sampai sprint selesai.
+// Data lama tidak dihapus; cukup disembunyikan dari navigasi dan dashboard.
+// Matikan dengan active: false setelah audit sprint 7 Januari 2027.
+export const SPRINT_FOCUS = {
+  active: true,
+  until: '2027-01-07',
+  hidden_views: ['calendar', 'daily_social', 'youtube', 'sumber_belajar', 'simulator'],
+  note: 'Target lain (Master Calendar 91D, roadmap 13 pekan, Daily Social, YouTube Command, Sumber Belajar, Revenue Simulator) dikesampingkan sampai 7 Jan 2027. Fokus tunggal: Sprint 14 Hari Tangga 100K/Hari.'
+};
+
 export const SPRINT_300K = {
   id: 'sprint-validasi-des-2026',
   title: 'Sprint Validasi Lead Presensi Kelas',
