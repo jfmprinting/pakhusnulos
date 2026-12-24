@@ -71,7 +71,7 @@ export const SPRINT_100K = {
     { label: '3 transaksi GASPro Rp197.000', amount: 591000 }
   ],
   actions: [
-    { date: '2026-12-25', title: 'Buka pintu lead', action: 'Tempel HTML final ke HTML Page leadmagnet, publish, lalu uji satu lead dari pakhusnul.id/presensi-kelas?src=TT-PRES-01 sampai muncul di Lead Funnel OS. Ini gerbang semua konten berikutnya.' },
+    { date: '2026-12-25', title: 'Buka pintu lead', action: 'Tempel HTML final ke HTML Page leadmagnet, publish, lalu uji satu lead dari pakhusnulos.pages.dev/presensi-kelas?src=TT-PRES-01 sampai muncul di Lead Funnel OS. Ini gerbang semua konten berikutnya.' },
     { date: '2026-12-26', title: 'Serah terima + tagih IsiLaguKu', action: 'Kirim update 1.0.0 dan panduan ke client, konfirmasi aktivasi, lalu tagih pembayaran dengan nominal dan cara bayar yang jelas. Catat hasilnya di Catat Cuan bila cair.' },
     { date: '2026-12-27', title: 'Serah terima + tagih TU SMANCAR', action: 'Kirim panduan PDF ke client TU SMANCAR, pastikan Admin TU bisa menambah pengguna dari HP, lalu tagih pembayaran. Catat hasilnya di Catat Cuan bila cair.' },
     { date: '2026-12-28', title: 'Konten Presensi pertama + affiliator', action: 'Posting konten Presensi Kelas dengan CTA ke leadmagnet berkode sumber. Kirim marketing kit fresh ke grup affiliator dan minta posting pertama minggu ini.' },
