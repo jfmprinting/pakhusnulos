@@ -467,7 +467,21 @@
       'use strict';
 
       const config = window.LEADMAGNET_CONFIG || {};
-      const params = new URLSearchParams(window.location.search);
+      // HTML Page biopage menyajikan file ini di dalam iframe tanpa meneruskan
+      // query string, jadi kode sumber juga dibaca dari URL halaman induk
+      // (window.top, same-origin) dan dari hash (#src=TT-PRES-01) sebagai cadangan.
+      function readSourceParam() {
+        const own = new URLSearchParams(window.location.search).get('src');
+        if (own) return own;
+        try {
+          const top = new URLSearchParams(window.top.location.search).get('src');
+          if (top) return top;
+        } catch (e) { /* beda origin, lanjut ke hash */ }
+        const hash = String(window.location.hash || '').replace(/^#/, '');
+        const fromHash = new URLSearchParams(hash).get('src');
+        if (fromHash) return fromHash;
+        return /^[A-Za-z]{2,}-/.test(hash) ? hash : '';
+      }
 
       function cleanSourceCode(value) {
         const cleaned = String(value || '')
@@ -503,7 +517,7 @@
         return /^628\d{7,12}$/.test(digits);
       }
 
-      const sourceCode = cleanSourceCode(params.get('src'));
+      const sourceCode = cleanSourceCode(readSourceParam());
       const platform = platformFromSource(sourceCode);
 
       const demoTop = document.getElementById('demoTop');
