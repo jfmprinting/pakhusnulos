@@ -472,6 +472,16 @@
       // HTML Page biopage menyajikan file ini di dalam iframe tanpa meneruskan
       // query string, jadi kode sumber juga dibaca dari URL halaman induk
       // (window.top, same-origin) dan dari hash (#src=TT-PRES-01) sebagai cadangan.
+      function readAllParams() {
+        const merged = new URLSearchParams(window.location.search);
+        try {
+          new URLSearchParams(window.top.location.search).forEach(function (value, key) {
+            if (!merged.has(key)) merged.set(key, value);
+          });
+        } catch (e) { /* beda origin */ }
+        return merged;
+      }
+      const params = readAllParams();
       function readSourceParam() {
         const own = new URLSearchParams(window.location.search).get('src');
         if (own) return own;
