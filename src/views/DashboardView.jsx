@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { cleanDash } from '../lib/utils';
-import { getRoadmapAction } from '../lib/roadmap300k';
+import { getRoadmapAction, BASELINE_300K, SPRINT_100K } from '../lib/roadmap300k';
 import {
   CheckCircle2,
   Circle,
@@ -108,8 +108,8 @@ export default function DashboardView() {
     <div className="os-card" style={{ borderTop: '4px solid var(--color-revenue)', background: 'linear-gradient(180deg, #10251F 0%, #0F172A 100%)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '12px' }}>
         <div>
-          <h2 style={{ fontSize: '17px', fontWeight: 800, color: 'var(--text-primary)' }}>Lead & Revenue 300K/Hari</h2>
-          <p style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>Lantai bersih rolling 30 hari. Bottleneck: lead guru baru, bukan grup lama yang jenuh. Data lead: {leadDataSource === 'supabase' ? 'Supabase' : 'lokal'}.</p>
+          <h2 style={{ fontSize: '17px', fontWeight: 800, color: 'var(--text-primary)' }}>Lead & Revenue: Tangga 100K → 300K/Hari</h2>
+          <p style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>Baseline {BASELINE_300K.period_label}: bersih {formatRp(BASELINE_300K.net_30d)}/30 hari (±{formatRp(BASELINE_300K.net_per_day)}/hari), piutang {formatRp(BASELINE_300K.receivable)}. Sprint aktif {SPRINT_100K.start_date} s/d {SPRINT_100K.end_date}, target kas bersih masuk {formatRp(SPRINT_100K.target_net)}. Data lead: {leadDataSource === 'supabase' ? 'Supabase' : 'lokal'}.</p>
         </div>
         <button className="btn-primary" onClick={() => setCurrentView('lead_funnel')} style={{ fontSize: '12px' }}>Buka Lead Funnel <ArrowRight size={14} /></button>
       </div>
@@ -130,12 +130,12 @@ export default function DashboardView() {
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '9px', marginTop: '9px' }}>
         <div className="os-card-elevated">
-          <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>Net rolling 7 hari / target Rp2.100.000</div>
-          <div className="font-mono" style={{ fontSize: '19px', fontWeight: 800, color: 'var(--color-revenue)' }}>{formatRp(leadPanel.net7)} ({Math.min(100, Math.round(leadPanel.net7 / 2100000 * 100))}%)</div>
+          <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>Net rolling 7 hari / tangga 100K Rp700.000</div>
+          <div className="font-mono" style={{ fontSize: '19px', fontWeight: 800, color: 'var(--color-revenue)' }}>{formatRp(leadPanel.net7)} ({Math.min(100, Math.round(leadPanel.net7 / 700000 * 100))}%)</div>
         </div>
         <div className="os-card-elevated">
-          <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>Net rolling 30 hari / target Rp9.000.000</div>
-          <div className="font-mono" style={{ fontSize: '19px', fontWeight: 800, color: 'var(--color-revenue)' }}>{formatRp(leadPanel.net30)} ({Math.min(100, Math.round(leadPanel.net30 / 9000000 * 100))}%)</div>
+          <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>Net rolling 30 hari / tangga 100K Rp3.000.000 • lantai 300K Rp9.000.000</div>
+          <div className="font-mono" style={{ fontSize: '19px', fontWeight: 800, color: 'var(--color-revenue)' }}>{formatRp(leadPanel.net30)} ({Math.min(100, Math.round(leadPanel.net30 / 3000000 * 100))}% tangga 1)</div>
         </div>
         <div className="os-card-elevated">
           <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>Aksi roadmap tanggal ini</div>

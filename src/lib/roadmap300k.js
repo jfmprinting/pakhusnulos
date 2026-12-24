@@ -31,6 +31,63 @@ export const DEFAULT_FUNNEL_TEMPLATES = [
   { id: 'local-objection-classes', campaign: 'presensi-kelas', stage: 'objection_classes', title: 'Keberatan — Mengajar banyak kelas', sort_order: 8, body: 'Satu salinan dipakai untuk satu kelas/mapel supaya datanya rapi. Untuk kelas lain, buat salinan terpisah. Kita selesaikan kelas pertama dulu, setelah itu salinan berikutnya jauh lebih mudah.' }
 ];
 
+// Baseline nyata 30 hari terakhir, dilaporkan user 2026-12-24.
+// ModulAjar Rp0, BuatSoal Rp0, GASPro Rp118.200 (3 transaksi pemilik Gems),
+// kelas/produk lain Rp0, pelatihan vibecoding SMPN 1 Parengan Rp1.200.000,
+// biaya ±Rp500.000/bulan. Piutang IsiLaguKu + TU SMANCAR ±Rp1.500.000 belum dibayar.
+export const BASELINE_300K = {
+  recorded_date: '2026-12-24',
+  period_label: '30 hari terakhir per 24 Des 2026',
+  gross_30d: 1318200,
+  cost_30d: 500000,
+  net_30d: 818200,
+  net_per_day: 27273,
+  receivable: 1500000,
+  ladder: [
+    { id: 'tangga-100k', label: 'Tangga 1 — 100K/hari', net_per_day: 100000, net_30d: 3000000 },
+    { id: 'tangga-200k', label: 'Tangga 2 — 200K/hari', net_per_day: 200000, net_30d: 6000000 },
+    { id: 'tangga-300k', label: 'Tangga 3 — 300K/hari', net_per_day: 300000, net_30d: 9000000 }
+  ],
+  note: 'Produk dan konten bukan bottleneck. Distribusi yang putus: grup dingin, lead baru tidak masuk, pintu tangkap lead belum dibuka. Sumber uang terbesar saat ini layanan offline (pelatihan sekolah).'
+};
+
+// Sprint tangga pertama: dari baseline ±Rp27 ribu/hari menuju ritme 100K/hari.
+// Target sprint adalah kas bersih yang benar-benar masuk selama 14 hari,
+// bukan janji rolling 30 hari langsung tercapai.
+export const SPRINT_100K = {
+  id: 'sprint-100k-des-2026',
+  title: 'Sprint 14 Hari Tangga 100K/Hari',
+  start_date: '2026-12-25',
+  end_date: '2027-01-07',
+  target_net: 1400000,
+  target_leads: 50,
+  target_installs: 10,
+  target_transactions: 5,
+  focus: 'Buka pintu lead, cairkan piutang Rp1,5 juta, jadwalkan satu pelatihan berikutnya, dan buktikan transaksi produk pertama dari lead/affiliator.',
+  money_paths: [
+    { label: 'Piutang IsiLaguKu + TU SMANCAR', amount: 1500000 },
+    { label: 'Satu pelatihan sekolah berikutnya', amount: 1200000 },
+    { label: '5 transaksi produk Rp149.000', amount: 745000 },
+    { label: '3 transaksi GASPro Rp197.000', amount: 591000 }
+  ],
+  actions: [
+    { date: '2026-12-25', title: 'Buka pintu lead', action: 'Tempel HTML final ke HTML Page leadmagnet, publish, lalu uji satu lead dari pakhusnul.id/leadmagnet?src=TT-PRES-01 sampai muncul di Lead Funnel OS. Ini gerbang semua konten berikutnya.' },
+    { date: '2026-12-26', title: 'Serah terima + tagih IsiLaguKu', action: 'Kirim update 1.0.0 dan panduan ke client, konfirmasi aktivasi, lalu tagih pembayaran dengan nominal dan cara bayar yang jelas. Catat hasilnya di Catat Cuan bila cair.' },
+    { date: '2026-12-27', title: 'Serah terima + tagih TU SMANCAR', action: 'Kirim panduan PDF ke client TU SMANCAR, pastikan Admin TU bisa menambah pengguna dari HP, lalu tagih pembayaran. Catat hasilnya di Catat Cuan bila cair.' },
+    { date: '2026-12-28', title: 'Konten Presensi pertama + affiliator', action: 'Posting konten Presensi Kelas dengan CTA ke leadmagnet berkode sumber. Kirim marketing kit fresh ke grup affiliator dan minta posting pertama minggu ini.' },
+    { date: '2026-12-29', title: 'Pipeline pelatihan sekolah', action: 'Minta referral dari SMPN 1 Parengan dan tawarkan pelatihan vibecoding/AI ke 5 sekolah lain. Target: satu jadwal atau satu penawaran tertulis terkirim.' },
+    { date: '2026-12-30', title: 'Pendampingan instalasi lead', action: 'Balas semua lead, bantu instalasi Presensi sampai presensi pertama, catat titik berhenti terbesar di Lead Funnel.' },
+    { date: '2026-12-31', title: 'Audit tengah sprint', action: 'Hitung kas masuk, lead, instalasi, dan status piutang. Catat semua revenue di OS. Perbaiki satu langkah terlemah, jangan tambah proyek baru.' },
+    { date: '2027-01-01', title: 'Konten GASPro awal tahun', action: 'Posting angle aplikasi pertama di 2027 dengan CTA grup GASPro. Follow-up lead Presensi yang belum masuk grup.' },
+    { date: '2027-01-02', title: 'Offer tersegmentasi', action: 'Kirim offer MODUL atau SOAL hanya ke lead sesuai masalah utamanya. Target transaksi produk pertama dari funnel.' },
+    { date: '2027-01-03', title: 'Affiliator push kedua', action: 'Umumkan progres/leaderboard affiliator, kirim flyer angle baru dari template Canva, minta posting kedua.' },
+    { date: '2027-01-04', title: 'Follow-up pelatihan + NGOPI AI', action: 'Follow-up 5 sekolah yang ditawari pelatihan. Tawarkan NGOPI AI ke kontak guru yang paling hangat.' },
+    { date: '2027-01-05', title: 'Konten Presensi kedua', action: 'Posting hook Presensi berbeda (rekap akhir bulan/Semua Hadir) ke leadmagnet berkode sumber lain, bandingkan lead per sumber.' },
+    { date: '2027-01-06', title: 'Follow-up uang belum cair', action: 'Follow-up piutang dan offer yang belum dibalas. Tidak ada diskon massal; kejelasan nominal dan tenggat saja.' },
+    { date: '2027-01-07', title: 'Audit sprint 100K', action: 'Hitung kas bersih masuk 14 hari, lead, instalasi, transaksi, dan sumbernya. Putuskan: lanjut tangga 100K sebulan penuh atau perbaiki jalur terlemah dulu.' }
+  ]
+};
+
 export const SPRINT_300K = {
   id: 'sprint-validasi-des-2026',
   title: 'Sprint Validasi Lead Presensi Kelas',
@@ -88,6 +145,10 @@ export const ROADMAP_300K_WEEKS = [
 
 export function getRoadmapAction(dateStr) {
   if (!dateStr) return null;
+  const sprint100kAction = SPRINT_100K.actions.find(item => item.date === dateStr);
+  if (sprint100kAction) {
+    return { type: 'sprint', period: SPRINT_100K, ...sprint100kAction };
+  }
   const sprintAction = SPRINT_300K.actions.find(item => item.date === dateStr);
   if (sprintAction) {
     return { type: 'sprint', period: SPRINT_300K, ...sprintAction };
