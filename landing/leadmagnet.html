@@ -432,7 +432,7 @@
               </label>
 
               <div class="alert alert-error" id="formErrorBottom" role="alert" aria-live="assertive"></div>
-              <button class="btn btn-primary submit-btn" id="submitBtn" type="submit">
+              <button class="btn btn-primary submit-btn" id="submitBtn" type="button">
                 Kirim dan lihat demo
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </button>
@@ -577,8 +577,11 @@
         successPanel.focus({ preventScroll: false });
       }
 
-      form.addEventListener('submit', async function (event) {
-        event.preventDefault();
+      // Tombol type=button + handler klik: iframe HTML Page biopage dapat
+      // memblokir submit form (sandbox tanpa allow-forms) di HP, sedangkan
+      // klik tombol tetap sampai ke script.
+      async function handleLeadSubmit(event) {
+        if (event) event.preventDefault();
         clearError();
 
         const name = document.getElementById('name').value.trim();
@@ -653,7 +656,9 @@
           submitBtn.disabled = false;
           submitBtn.innerHTML = originalButton;
         }
-      });
+      }
+      form.addEventListener('submit', handleLeadSubmit);
+      submitBtn.addEventListener('click', handleLeadSubmit);
 
       // Diekspos hanya untuk pengujian lokal payload/validasi.
       window.__leadmagnetTest = {
